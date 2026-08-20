@@ -1,5 +1,7 @@
 const express = require("express");
 
+const router = express.Router();
+
 const {
   register,
   login,
@@ -7,30 +9,43 @@ const {
 } = require("../controllers/auth.controller");
 
 const authenticate = require("../middleware/authenticate");
+const authorize = require("../middleware/authorize");
 
-const router = express.Router();
+// ================================
+// Public Routes
+// ================================
 
-/*
- * POST /api/auth/register
- *
- * Create a new attendee/organizer account.
- */
 router.post("/register", register);
 
-/*
- * POST /api/auth/login
- *
- * Authenticate an existing user.
- */
 router.post("/login", login);
 
-/*
- * GET /api/auth/me
- *
- * Get the currently authenticated user.
- *
- * authenticate middleware runs BEFORE getMe.
- */
+// ================================
+// Protected Routes
+// ================================
+
 router.get("/me", authenticate, getMe);
+
+// ================================
+// Temporary Organizer Authorization Test
+// ================================
+
+router.get(
+  "/organizer-test",
+  authenticate,
+  authorize("organizer"),
+  (req, res) => {
+    res.status(200).json({
+      success: true,
+      message: "Organizer access granted.",
+    });
+  }
+);
+
+router.get("/test", (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "Auth routes are working.",
+  });
+});
 
 module.exports = router;

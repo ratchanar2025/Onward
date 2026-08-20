@@ -4,6 +4,7 @@ const dotenv = require("dotenv");
 
 const connectDB = require("./src/config/db");
 const authRoutes = require("./src/routes/auth.routes");
+const errorHandler = require("./src/middleware/errorHandler");
 
 // Load environment variables
 dotenv.config();
@@ -11,14 +12,11 @@ dotenv.config();
 // Create Express application
 const app = express();
 
-// Connect to MongoDB
-connectDB();
-
 // ================================
 // Global Middleware
 // ================================
 
-// Allow requests from frontend
+// CORS
 app.use(
   cors({
     origin: process.env.CLIENT_URL || "http://localhost:3000",
@@ -61,18 +59,35 @@ app.use((req, res) => {
 });
 
 // ================================
+// Global Error Handler
+// ================================
+
+app.use(errorHandler);
+
+// ================================
 // Start Server
 // ================================
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-  console.log(`
+const startServer = async () => {
+  try {
+    await connectDB();
+
+    app.listen(PORT, () => {
+      console.log(`
 ╔══════════════════════════════════════╗
 ║          ONWARD//01 BACKEND          ║
 ╠══════════════════════════════════════╣
 ║ Server: http://localhost:${PORT}     ║
 ║ Status: ONLINE                       ║
 ╚══════════════════════════════════════╝
-  `);
-});
+      `);
+    });
+  } catch (error) {
+    console.error("Failed to start server:", error.message);
+    process.exit(1);
+  }
+};
+
+startServer();
