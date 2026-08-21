@@ -4,6 +4,8 @@ const dotenv = require("dotenv");
 
 const connectDB = require("./src/config/db");
 const authRoutes = require("./src/routes/auth.routes");
+const eventRoutes = require("./src/routes/event.routes");
+const registrationRoutes = require("./src/routes/registration.routes");
 const errorHandler = require("./src/middleware/errorHandler");
 
 // Load environment variables
@@ -46,6 +48,9 @@ app.get("/api/health", (req, res) => {
 // ================================
 
 app.use("/api/auth", authRoutes);
+app.use("/api/events", eventRoutes);
+app.use("/api/registrations", registrationRoutes);
+
 
 // ================================
 // 404 Handler

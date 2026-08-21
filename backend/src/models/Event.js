@@ -4,8 +4,9 @@ const eventSchema = new mongoose.Schema(
   {
     name: {
       type: String,
-      required: true,
+      required: [true, "Event name is required."],
       trim: true,
+      minlength: 2,
       maxlength: 150,
     },
 
@@ -18,20 +19,20 @@ const eventSchema = new mongoose.Schema(
 
     date: {
       type: Date,
-      required: true,
+      required: [true, "Event date is required."],
     },
 
     venue: {
       type: String,
-      required: true,
+      required: [true, "Event venue is required."],
       trim: true,
       maxlength: 200,
     },
 
     capacity: {
       type: Number,
-      required: true,
-      min: 1,
+      required: [true, "Event capacity is required."],
+      min: [1, "Capacity must be at least 1."],
     },
 
     registeredCount: {
@@ -40,17 +41,22 @@ const eventSchema = new mongoose.Schema(
       min: 0,
     },
 
-    organizerId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-      index: true,
+    checkedInCount: {
+      type: Number,
+      default: 0,
+      min: 0,
     },
 
     status: {
       type: String,
-      enum: ["draft", "published", "ongoing", "completed", "cancelled"],
+      enum: ["draft", "published", "cancelled", "completed"],
       default: "draft",
+    },
+
+    organizer: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
       index: true,
     },
   },
@@ -58,5 +64,8 @@ const eventSchema = new mongoose.Schema(
     timestamps: true,
   }
 );
+
+eventSchema.index({ date: 1 });
+eventSchema.index({ status: 1 });
 
 module.exports = mongoose.model("Event", eventSchema);
